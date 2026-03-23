@@ -11,6 +11,19 @@ import type {
 } from "@paperclipai/shared";
 import { api } from "./client";
 
+export interface IssueClarification {
+  issueId: string;
+  issueTitle: string;
+  requestCommentId: string;
+  requestAuthorAgentId: string | null;
+  blocking: boolean;
+  summary: string;
+  question: string;
+  options: string[];
+  recommendation?: string;
+  createdAt: Date | string;
+}
+
 export const issuesApi = {
   list: (
     companyId: string,
@@ -42,6 +55,21 @@ export const issuesApi = {
     if (filters?.q) params.set("q", filters.q);
     const qs = params.toString();
     return api.get<Issue[]>(`/companies/${companyId}/issues${qs ? `?${qs}` : ""}`);
+  },
+  listClarifications: (
+    companyId: string,
+    filters?: {
+      status?: string;
+      projectId?: string;
+      assigneeAgentId?: string;
+    },
+  ) => {
+    const params = new URLSearchParams();
+    if (filters?.status) params.set("status", filters.status);
+    if (filters?.projectId) params.set("projectId", filters.projectId);
+    if (filters?.assigneeAgentId) params.set("assigneeAgentId", filters.assigneeAgentId);
+    const qs = params.toString();
+    return api.get<IssueClarification[]>(`/companies/${companyId}/clarifications${qs ? `?${qs}` : ""}`);
   },
   listLabels: (companyId: string) => api.get<IssueLabel[]>(`/companies/${companyId}/labels`),
   createLabel: (companyId: string, data: { name: string; color: string }) =>
