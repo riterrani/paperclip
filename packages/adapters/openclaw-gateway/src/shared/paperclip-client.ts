@@ -32,6 +32,19 @@ export interface PaperclipWakeAgentPayload {
   commentId?: string;
 }
 
+export interface PaperclipClarificationRef {
+  issueId: string;
+  issueTitle: string;
+  requestCommentId: string;
+  requestAuthorAgentId: string | null;
+  blocking: boolean;
+  summary: string;
+  question: string;
+  options: string[];
+  recommendation?: string;
+  createdAt: Date | string;
+}
+
 function trimTrailingSlash(value: string): string {
   return value.replace(/\/+$/, "");
 }
@@ -115,5 +128,20 @@ export class PaperclipClient {
       headers: this.headers,
     });
     return parseJson<PaperclipAgentRef[]>(response);
+  }
+
+  async listClarifications(
+    companyId: string,
+    filters: PaperclipListIssuesFilters = {},
+  ): Promise<PaperclipClarificationRef[]> {
+    const query: Record<string, string | undefined> = {
+      status: filters.status,
+      assigneeAgentId: filters.assigneeAgentId,
+      projectId: filters.projectId,
+    };
+    const response = await this.fetchImpl(buildUrl(this.baseUrl, `/api/companies/${companyId}/clarifications`, query), {
+      headers: this.headers,
+    });
+    return parseJson<PaperclipClarificationRef[]>(response);
   }
 }

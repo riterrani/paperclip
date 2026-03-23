@@ -165,6 +165,11 @@ These are the sort of things agents should ask about instead of silently assumin
 
 ## Operator CLI for early real-world use
 
+A simple CLI entrypoint can already exercise the supervisor layer from outside Paperclip.
+The preferred read path is now the dedicated clarification endpoint:
+
+- `GET /api/companies/{companyId}/clarifications`
+
 A simple CLI entrypoint can already exercise the supervisor layer from outside Paperclip:
 
 ```bash

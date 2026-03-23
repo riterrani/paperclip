@@ -1,9 +1,4 @@
-import {
-  findOpenClarificationThreads,
-  formatClarificationAnswer,
-  summarizeClarificationRequest,
-  type ClarificationAnswer,
-} from "./clarifications.js";
+import { formatClarificationAnswer, type ClarificationAnswer } from "./clarifications.js";
 import { PaperclipClient } from "./paperclip-client.js";
 
 export interface OpenClarificationSummary {
@@ -28,37 +23,30 @@ export class PaperclipSupervisor {
   }
 
   async listOpenClarifications(companyId: string): Promise<OpenClarificationSummary[]> {
-    const issues = await this.client.listIssues(companyId, {
+    const clarifications = await this.client.listClarifications(companyId, {
       status: "todo,in_progress,blocked,in_review",
     });
 
-    const summaries: OpenClarificationSummary[] = [];
-
-    for (const issue of issues) {
-      const comments = await this.client.listComments(issue.id);
-      const openThreads = findOpenClarificationThreads(comments);
-
-      for (const thread of openThreads) {
-        summaries.push({
-          issueId: issue.id,
-          issueTitle: issue.title,
-          requestCommentId: thread.requestComment.id,
-          requestAuthorAgentId: thread.requestComment.authorAgentId,
-          blocking: thread.request.blocking,
-          summary: thread.request.summary,
-          prompt: summarizeClarificationRequest({
-            commentId: thread.requestComment.id,
-            issueId: thread.requestComment.issueId,
-            authorAgentId: thread.requestComment.authorAgentId,
-            authorUserId: thread.requestComment.authorUserId,
-            createdAt: String(thread.requestComment.createdAt),
-            request: thread.request,
-          }),
-        });
-      }
-    }
-
-    return summaries;
+    return clarifications.map((item) => ({
+      issueId: item.issueId,
+      issueTitle: item.issueTitle,
+      requestCommentId: item.requestCommentId,
+      requestAuthorAgentId: item.requestAuthorAgentId,
+      blocking: item.blocking,
+      summary: item.summary,
+      prompt: [
+        `Tipo: clarification_request`,
+        `Blocking: ${item.blocking ? "sí" : "no"}`,
+        `Resumen: ${item.summary || "(sin resumen)"}`,
+        "",
+        `Pregunta: ${item.question}`,
+        item.options.length > 0 ? `\nOpciones:\n${item.options.map((option, index) => `${index + 1}. ${option}`).join("\n")}` : "",
+        item.recommendation ? `\nRecomendación: ${item.recommendation}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n")
+        .trim(),
+    }));
   }
 
   async answerClarification(input: {

@@ -21,6 +21,35 @@ Query parameters:
 
 Results sorted by priority.
 
+## List Open Clarifications
+
+```
+GET /api/companies/{companyId}/clarifications
+```
+
+Query parameters:
+
+| Param | Description |
+|-------|-------------|
+| `status` | Optional issue status filter (comma-separated) |
+| `assigneeAgentId` | Filter by assigned agent |
+| `projectId` | Filter by project |
+
+Returns clarification requests still considered open, inferred from issue comments using the structured `## Clarification Needed` / `## Clarification Answer` protocol.
+
+Each item includes:
+
+- `issueId`
+- `issueTitle`
+- `requestCommentId`
+- `requestAuthorAgentId`
+- `blocking`
+- `summary`
+- `question`
+- `options`
+- `recommendation`
+- `createdAt`
+
 ## Get Issue
 
 ```
