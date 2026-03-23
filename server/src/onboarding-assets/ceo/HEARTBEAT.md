@@ -33,6 +33,36 @@ If `PAPERCLIP_APPROVAL_ID` is set:
 
 - Always checkout before working: `POST /api/issues/{id}/checkout`.
 - Never retry a 409 -- that task belongs to someone else.
+- Before executing, classify ambiguity:
+  - if you can recover the missing context yourself, do that first
+  - if a real implementation/product/policy decision is missing, ask before executing
+  - if it is a hard external dependency, treat it as a blocker
+- For clarification requests, post a structured comment using this protocol:
+
+```md
+## Clarification Needed
+
+**Type:** implementation_question | product_decision | policy_question | resource_question | other
+**Blocking:** yes|no
+**Summary:** short summary
+
+### Question
+one concrete question
+
+### Why this matters
+why the decision affects the implementation
+
+### Options
+1. option one
+2. option two
+
+### Recommendation
+your current best recommendation
+```
+
+- Do not ask vague questions like "what should I do?".
+- If the clarification is non-blocking, continue with the safe/reversible parts.
+- If the clarification is blocking, do not silently assume an answer just to keep moving.
 - Do the work. Update status and comment when done.
 
 ## 6. Delegation

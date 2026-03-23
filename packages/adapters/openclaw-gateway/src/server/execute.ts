@@ -335,6 +335,37 @@ function buildPaperclipEnvForWake(ctx: AdapterExecutionContext, wakePayload: Wak
   return paperclipEnv;
 }
 
+function buildClarificationPolicyText(): string {
+  return [
+    "Clarification-first execution policy:",
+    "- Do not jump straight into implementation when the task is ambiguous.",
+    "- First distinguish between: (a) context you can recover yourself, (b) a real implementation/product/policy decision that needs clarification, and (c) a hard blocker.",
+    "- If a real human/supervisor decision is needed, post a structured issue comment using this exact shape:",
+    "  ## Clarification Needed",
+    "  ",
+    "  **Type:** implementation_question | product_decision | policy_question | resource_question | other",
+    "  **Blocking:** yes|no",
+    "  **Summary:** short summary",
+    "  ",
+    "  ### Question",
+    "  one concrete question",
+    "  ",
+    "  ### Why this matters",
+    "  why the decision changes the implementation",
+    "  ",
+    "  ### Options",
+    "  1. option one",
+    "  2. option two",
+    "  ",
+    "  ### Recommendation",
+    "  your current best recommendation",
+    "- Prefer specific implementation questions over vague asks like 'what should I do?'.",
+    "- If the question is non-blocking, continue with the safe/reversible parts while waiting.",
+    "- If the question is blocking, do not silently assume an answer just to keep moving.",
+    "- For CEOs and managers: do not delegate or start execution on underspecified work without first clarifying the missing decision.",
+  ].join("\n");
+}
+
 function buildWakeText(payload: WakePayload, paperclipEnv: Record<string, string>): string {
   const claimedApiKeyPath = "~/.openclaw/workspace/paperclip-claimed-api-key.json";
   const orderedKeys = [
@@ -405,6 +436,8 @@ function buildWakeText(payload: WakePayload, paperclipEnv: Record<string, string
     "- PATCH /api/issues/{issueId}",
     "- POST /api/companies/{companyId}/issues (when asked to create a new issue)",
     "",
+    buildClarificationPolicyText(),
+    "",
     "Complete the workflow in this run.",
   ];
   return lines.join("\n");
@@ -446,6 +479,16 @@ function buildStandardPaperclipPayload(
     approvalId: wakePayload.approvalId,
     approvalStatus: wakePayload.approvalStatus,
     apiUrl: paperclipEnv.PAPERCLIP_API_URL ?? null,
+    supervisor: {
+      clarificationProtocolVersion: 1,
+      clarificationMode: "comment_protocol",
+      policy: {
+        askBeforeExecuteWhenAmbiguous: true,
+        askSpecificQuestions: true,
+        allowNonBlockingClarifications: true,
+        managerClarificationFirst: true,
+      },
+    },
   };
 
   if (workspace) {
