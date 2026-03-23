@@ -3,6 +3,10 @@ export const label = "OpenClaw Gateway";
 
 export const models: { id: string; label: string }[] = [];
 
+export * from "./shared/clarifications.js";
+export * from "./shared/paperclip-client.js";
+export * from "./shared/supervisor.js";
+
 export const agentConfigurationDoc = `# openclaw_gateway agent configuration
 
 Adapter: openclaw_gateway
