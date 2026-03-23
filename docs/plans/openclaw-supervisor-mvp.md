@@ -175,9 +175,14 @@ A simple CLI entrypoint can already exercise the supervisor layer from outside P
 ```bash
 cd packages/adapters/openclaw-gateway
 PAPERCLIP_BASE_URL=http://127.0.0.1:3100 pnpm build
-PAPERCLIP_BASE_URL=http://127.0.0.1:3100 pnpm supervisor list-open <companyId>
+PAPERCLIP_BASE_URL=http://127.0.0.1:3100 pnpm supervisor list-open <companyId> --format=text
 PAPERCLIP_BASE_URL=http://127.0.0.1:3100 pnpm supervisor answer <issueId> "Need auth direction" "Use board auth for MVP" <wakeAgentId>
 ```
+
+Notes:
+- the CLI auto-loads `~/.openclaw/workspace/paperclip-claimed-api-key.json` when present
+- `PAPERCLIP_AUTH_HEADER` still overrides that if you want explicit auth
+- `PAPERCLIP_COOKIE` can be used for authenticated board sessions
 
 This is intentionally basic, but it makes the clarification loop operable before deeper runtime integration.
 
