@@ -163,6 +163,19 @@ These are the sort of things agents should ask about instead of silently assumin
 4. Agent policy update
    - CEO/managers ask before executing ambiguous work
 
+## Operator CLI for early real-world use
+
+A simple CLI entrypoint can already exercise the supervisor layer from outside Paperclip:
+
+```bash
+cd packages/adapters/openclaw-gateway
+PAPERCLIP_BASE_URL=http://127.0.0.1:3100 pnpm build
+PAPERCLIP_BASE_URL=http://127.0.0.1:3100 pnpm supervisor list-open <companyId>
+PAPERCLIP_BASE_URL=http://127.0.0.1:3100 pnpm supervisor answer <issueId> "Need auth direction" "Use board auth for MVP" <wakeAgentId>
+```
+
+This is intentionally basic, but it makes the clarification loop operable before deeper runtime integration.
+
 ## Recommended next step
 
 After these primitives land, wire the supervisor into OpenClaw task handling so Langosta can:
