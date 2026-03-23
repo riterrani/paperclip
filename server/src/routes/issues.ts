@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import multer from "multer";
 import type { Db } from "@paperclipai/db";
+import { findOpenClarificationThreads } from "@paperclipai/adapter-openclaw-gateway";
 import {
   addIssueCommentSchema,
   createIssueAttachmentMetadataSchema,
@@ -245,6 +246,50 @@ export function issueRoutes(db: Db, storage: StorageService) {
         req.query.includeRoutineExecutions === "true" || req.query.includeRoutineExecutions === "1",
       q: req.query.q as string | undefined,
     });
+    res.json(result);
+  });
+
+  router.get("/companies/:companyId/clarifications", async (req, res) => {
+    const companyId = req.params.companyId as string;
+    assertCompanyAccess(req, companyId);
+    const issues = await svc.list(companyId, {
+      status: req.query.status as string | undefined,
+      assigneeAgentId: req.query.assigneeAgentId as string | undefined,
+      projectId: req.query.projectId as string | undefined,
+    });
+
+    const result = [] as Array<{
+      issueId: string;
+      issueTitle: string;
+      requestCommentId: string;
+      requestAuthorAgentId: string | null;
+      blocking: boolean;
+      summary: string;
+      question: string;
+      options: string[];
+      recommendation?: string;
+      createdAt: Date | string;
+    }>;
+
+    for (const issue of issues) {
+      const comments = await svc.listComments(issue.id, { order: "asc" });
+      const openThreads = findOpenClarificationThreads(comments);
+      for (const thread of openThreads) {
+        result.push({
+          issueId: issue.id,
+          issueTitle: issue.title,
+          requestCommentId: thread.requestComment.id,
+          requestAuthorAgentId: thread.requestComment.authorAgentId,
+          blocking: thread.request.blocking,
+          summary: thread.request.summary,
+          question: thread.request.question,
+          options: thread.request.options,
+          recommendation: thread.request.recommendation,
+          createdAt: thread.requestComment.createdAt,
+        });
+      }
+    }
+
     res.json(result);
   });
 
