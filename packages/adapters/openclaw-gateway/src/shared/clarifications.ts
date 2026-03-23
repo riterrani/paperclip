@@ -90,10 +90,20 @@ function readLabeledValue(body: string, label: string): string | undefined {
 }
 
 function readSection(body: string, section: string): string {
-  const escaped = section.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const re = new RegExp(`^#{3}\\s+${escaped}\\s*$([\\s\\S]*?)(?=^#{2,3}\\s+|$)`, "im");
-  const match = body.match(re);
-  return match?.[1]?.trim() ?? "";
+  const normalized = normalizeNewlines(body);
+  const lines = normalized.split("\n");
+  const target = `### ${section}`.trim().toLowerCase();
+  const startIndex = lines.findIndex((line) => line.trim().toLowerCase() === target);
+  if (startIndex < 0) return "";
+
+  const collected: string[] = [];
+  for (let i = startIndex + 1; i < lines.length; i += 1) {
+    const line = lines[i] ?? "";
+    if (/^#{2,3}\s+/.test(line.trim())) break;
+    collected.push(line);
+  }
+
+  return collected.join("\n").trim();
 }
 
 function parseOptions(sectionBody: string): string[] {
@@ -107,7 +117,7 @@ function parseOptions(sectionBody: string): string[] {
 
 export function parseClarificationRequest(body: string): ClarificationRequest | null {
   const normalized = normalizeNewlines(body).trim();
-  if (!/^##\s+Clarification Needed\s*$/im.test(normalized)) return null;
+  if (!/^##\s+Clarification Needed\b/im.test(normalized)) return null;
 
   const summary = readLabeledValue(normalized, "Summary") ?? "";
   const question = readSection(normalized, "Question");
@@ -127,7 +137,7 @@ export function parseClarificationRequest(body: string): ClarificationRequest | 
 
 export function parseClarificationAnswer(body: string): ClarificationAnswer | null {
   const normalized = normalizeNewlines(body).trim();
-  if (!/^##\s+Clarification Answer\s*$/im.test(normalized)) return null;
+  if (!/^##\s+Clarification Answer\b/im.test(normalized)) return null;
 
   const respondingTo = readLabeledValue(normalized, "Responding to") ?? "";
   const decision = readSection(normalized, "Decision");
