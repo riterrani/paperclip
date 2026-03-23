@@ -21,17 +21,20 @@ interface ApiClientOptions {
   apiBase: string;
   apiKey?: string;
   runId?: string;
+  localCliToken?: string;
 }
 
 export class PaperclipApiClient {
   readonly apiBase: string;
   readonly apiKey?: string;
   readonly runId?: string;
+  readonly localCliToken?: string;
 
   constructor(opts: ApiClientOptions) {
     this.apiBase = opts.apiBase.replace(/\/+$/, "");
     this.apiKey = opts.apiKey?.trim() || undefined;
     this.runId = opts.runId?.trim() || undefined;
+    this.localCliToken = opts.localCliToken?.trim() || undefined;
   }
 
   get<T>(path: string, opts?: RequestOptions): Promise<T | null> {
@@ -74,6 +77,10 @@ export class PaperclipApiClient {
 
     if (this.runId) {
       headers["x-paperclip-run-id"] = this.runId;
+    }
+
+    if (this.localCliToken) {
+      headers["x-paperclip-local-cli"] = this.localCliToken;
     }
 
     const response = await fetch(url, {

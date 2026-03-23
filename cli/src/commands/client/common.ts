@@ -69,7 +69,11 @@ export function resolveCommandContext(
     );
   }
 
-  const api = new PaperclipApiClient({ apiBase, apiKey });
+  const api = new PaperclipApiClient({
+    apiBase,
+    apiKey,
+    localCliToken: process.env.PAPERCLIP_TRUST_LOCAL_CLI_TOKEN?.trim(),
+  });
   return {
     api,
     companyId,

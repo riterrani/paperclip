@@ -17,6 +17,11 @@ interface ActorMiddlewareOptions {
   resolveSession?: (req: Request) => Promise<BetterAuthSessionResult | null>;
 }
 
+function isLoopbackRequest(req: Request): boolean {
+  const remote = req.socket.remoteAddress?.trim().toLowerCase() ?? "";
+  return remote === "127.0.0.1" || remote === "::1" || remote === "::ffff:127.0.0.1";
+}
+
 export function actorMiddleware(db: Db, opts: ActorMiddlewareOptions): RequestHandler {
   return async (req, _res, next) => {
     req.actor =
@@ -25,6 +30,26 @@ export function actorMiddleware(db: Db, opts: ActorMiddlewareOptions): RequestHa
         : { type: "none", source: "none" };
 
     const runIdHeader = req.header("x-paperclip-run-id");
+
+    const localCliToken = process.env.PAPERCLIP_TRUST_LOCAL_CLI_TOKEN?.trim();
+    const localCliHeader = req.header("x-paperclip-local-cli")?.trim();
+    if (
+      opts.deploymentMode === "authenticated"
+      && localCliToken
+      && localCliHeader
+      && localCliHeader === localCliToken
+      && isLoopbackRequest(req)
+    ) {
+      req.actor = {
+        type: "board",
+        userId: "local-cli-board",
+        isInstanceAdmin: true,
+        runId: runIdHeader ?? undefined,
+        source: "local_cli",
+      };
+      next();
+      return;
+    }
 
     const authHeader = req.header("authorization");
     if (!authHeader?.toLowerCase().startsWith("bearer ")) {
